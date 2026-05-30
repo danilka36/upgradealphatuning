@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ALPHA GS // DESKTOP CONFIGURATOR</title>
+    <style>
+        :root {
+            --bg-garage: #121110;      
+            --panel-bg: rgba(25, 23, 22, 0.95); 
+            --accent-dark: #fff;   
+            --accent-coffee: #a89282; 
+            --text-main: #e0d8d3;     
+            --dynamic-border: rgba(168, 146, 130, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0; padding: 0;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-garage);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: row;
+            overflow: hidden;
+            transition: background-color 0.4s ease;
+        }
+
+        .scroll-panel::-webkit-scrollbar { width: 6px; }
+        .scroll-panel::-webkit-scrollbar-track { background: transparent; }
+        .scroll-panel::-webkit-scrollbar-thumb { background: rgba(168, 146, 130, 0.2); border-radius: 3px; }
+        .scroll-panel::-webkit-scrollbar-thumb:hover { background: var(--accent-coffee); }
+
+        /* ЛЕВАЯ РАМКА */
+        .left-panel {
+            width: 400px;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(20, 19, 18, 0.45);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--dynamic-border);
+            transition: border-color 0.4s ease;
+        }
+
+        /* ЦЕНТР */
+        .center-stage {
+            flex: 1;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 40px;
+            position: relative;
+        }
+
+        .stage-header {
+            position: absolute;
+            top: 40px;
+            text-align: center;
+        }
+
+        .stage-header h1 {
+            font-size: 1.8em;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--accent-dark);
+        }
+
+        #display-engine-name {
+            font-size: 0.9em;
+            color: #fff;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-top: 5px;
+            letter-spacing: 1px;
+        }
+
+        .svg-container {
+            width: 100%;
+            max-width: 750px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .svg-container svg {
+            width: 100%;
+            height: auto;
+        }
+
+        .paintable {
+            transition: fill 0.3s ease, stroke 0.3s ease;
+        }
+
+        /* ПРАВАЯ РАМКА */
+        .right-panel {
+            width: 400px;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            background: rgba(20, 19, 18, 0.45);
+            backdrop-filter: blur(10px);
+            border-left: 1px solid var(--dynamic-border);
+            transition: border-color 0.4s ease;
+        }
+
+        .section-block {
+            width: 100%;
+            background: var(--panel-bg);
+            border: 1px solid var(--dynamic-border);
+            border-radius: 16px;
+            padding: 20px;
+            transition: border-color 0.4s ease, background-color 0.4s ease;
+        }
+
+        .section-subtitle {
+            font-size: 0.8em;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: var(--accent-coffee);
+            margin-bottom: 12px;
+            letter-spacing: 1px;
+        }
+
+        .horizontal-scroll {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-tuning {
+            background: #1f1d1c;
+            border: 1px solid rgba(168, 146, 130, 0.15);
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.85em;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-tuning:hover { border-color: var(--accent-coffee); background: #262423; }
+        .btn-tuning.active { background: var(--accent-coffee); color: #000; border-color: var(--accent-coffee); }
+
+        .engine-list { display: flex; flex-direction: column; gap: 8px; }
+        
+        .btn-engine {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px;
+            background: #1f1d1c;
+            border: 1px solid rgba(168, 146, 130, 0.15);
+            border-radius: 10px;
+            color: var(--text-main);
+            font-weight: 700;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .btn-engine:hover { border-color: var(--accent-coffee); }
+        .btn-engine.active { background: var(--accent-coffee); color: #000; border-color: var(--accent-coffee); }
+
+        .color-picker-grid { display: flex; gap: 12px; flex-wrap: wrap; }
+        
+        .btn-color {
+            width: 44px; height: 44px; border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.15); cursor: pointer;
+            position: relative; transition: transform 0.2s ease, border-color 0.2s ease;
+        }
+        .btn-color:hover { transform: scale(1.05); }
+        .btn-color.active { border-color: #fff; transform: scale(1.1); }
+
+        .btn-color .split-preview {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            border-radius: 50%; overflow: hidden;
+        }
+
+        .stat-group { margin-bottom: 15px; }
+        .stat-label-row { display: flex; justify-content: space-between; font-size: 0.8em; font-weight: 700; margin-bottom: 6px; text-transform: uppercase; }
+        .stat-value { color: var(--accent-dark); font-weight: 800; }
+        .bar-container { width: 100%; height: 6px; background: rgba(168, 146, 130, 0.1); border-radius: 3px; overflow: hidden; }
+        .bar-fill { height: 100%; background: var(--accent-coffee); width: 50%; transition: width 0.3s ease; }
+        .info-box { background: rgba(31, 29, 28, 0.6); border-radius: 10px; padding: 14px; font-size: 0.85em; line-height: 1.4; color: #c4b9b0; border-left: 4px solid var(--accent-coffee); }
+
+        @media (max-width: 1200px) {
+            body { flex-direction: column; overflow-y: auto; }
+            .left-panel, .right-panel { width: 100%; height: auto; overflow: visible; backdrop-filter: none; border: none; padding: 15px; }
+            .center-stage { height: 50vh; width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="left-panel scroll-panel">
+        
+        <div class="section-block">
+            <div class="section-subtitle">Свап Двигателя</div>
+            <div class="engine-list">
+                <button class="btn-engine active" onclick="setEngine('stock_125', this)"><span>Сток 125cc</span><span style="color:var(--accent-coffee)">Alpha</span></button>
+                <button class="btn-engine" onclick="setEngine('zongshen_140', this)"><span>Zongshen 140cc</span><span style="color:var(--accent-coffee)">ZS-Power</span></button>
+                <button class="btn-engine" onclick="setEngine('daytona_140', this)"><span>Daytona 140cc</span><span style="color:var(--accent-coffee)">Anima</span></button>
+                <button class="btn-engine" onclick="setEngine('zongshen_190', this)"><span>Zongshen 190cc</span><span style="color:var(--accent-coffee)">1P62YML</span></button>
+                <button class="btn-engine" onclick="setEngine('daytona_190', this)"><span>Daytona 190cc</span><span style="color:var(--accent-coffee)">Anima 4V</span></button>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-subtitle">Карбюратор</div>
+            <div class="horizontal-scroll">
+                <button class="btn-tuning carb-btn active" onclick="setCarb(19)">PZ 19</button>
+                <button class="btn-tuning carb-btn" onclick="setCarb(22)">PZ 22</button>
+                <button class="btn-tuning carb-btn" onclick="setCarb(24)">PZ 24</button>
+                <button class="btn-tuning carb-btn" onclick="setCarb(26)">PZ 26</button>
+                <button class="btn-tuning carb-btn" onclick="setCarb(27)">PZ 27</button>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-subtitle">Ведущая звезда (Перед)</div>
+            <div class="horizontal-scroll">
+                <button class="btn-tuning front-sprocket-btn" onclick="setFrontSprocket(13)">13T</button>
+                <button class="btn-tuning front-sprocket-btn active" onclick="setFrontSprocket(14)">14T</button>
+                <button class="btn-tuning front-sprocket-btn" onclick="setFrontSprocket(15)">15T</button>
+                <button class="btn-tuning front-sprocket-btn" onclick="setFrontSprocket(16)">16T</button>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-subtitle">Ведомая звезда (Зад)</div>
+            <div class="horizontal-scroll">
+                <button class="btn-tuning rear-sprocket-btn" onclick="setRearSprocket(36)">36T</button>
+                <button class="btn-tuning rear-sprocket-btn" onclick="setRearSprocket(37)">37T</button>
+                <button class="btn-tuning rear-sprocket-btn active" onclick="setRearSprocket(38)">38T</button>
+                <button class="btn-tuning rear-sprocket-btn" onclick="setRearSprocket(39)">39T</button>
+                <button class="btn-tuning rear-sprocket-btn" onclick="setRearSprocket(40)">40T</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="center-stage" id="stage-box">
+        <div class="stage-header">
+            <h1>ALPHA GS CONFIGURATOR</h1>
+            <div id="display-engine-name">Сток 125cc</div>
+        </div>
+
+        <div class="svg-container">
+            <svg viewBox="0 0 600 350" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <defs>
+                    <pattern id="carbon-pattern" width="6" height="6" patternUnits="userSpaceOnUse">
+                        <rect width="6" height="6" fill="#151515" />
+                        <path d="M0 3 L6 3 M3 0 L3 6" stroke="#282828" stroke-width="1.5" />
+                        <path d="M0 0 L6 6 M6 0 L0 6" stroke="#1f1f1f" stroke-width="1" />
+                    </pattern>
+                </defs>
+
+                <path d="M70 240 C 70 160, 160 160, 185 190" stroke="#b0b0b0" stroke-width="5" fill="none" />
+                <circle cx="130" cy="240" r="62" stroke="#1c1a19" stroke-width="20" />
+                <circle cx="130" cy="240" r="62" stroke="#333" stroke-width="3" stroke-dasharray="6 4" id="tire-rear" />
+                <path d="M130 240 L85 200 M130 240 L175 280 M130 240 L85 280 M130 240 L175 200 M130 240 L130 178 M130 240 L130 302" stroke="#444" stroke-width="4" />
+                <circle cx="130" cy="240" r="25" fill="#555" stroke="#333" stroke-width="2" />
+
+                <circle cx="470" cy="240" r="62" stroke="#1c1a19" stroke-width="20" />
+                <circle cx="470" cy="240" r="62" stroke="#333" stroke-width="3" stroke-dasharray="6 4" id="tire-front" />
+                <path d="M470 240 L425 200 M470 240 L515 280 M470 240 L425 280 M470 240 L515 200 M470 240 L470 178 M470 240 L470 302" stroke="#444" stroke-width="4" />
+                <circle cx="470" cy="240" r="25" fill="#555" stroke="#333" stroke-width="2" />
+                
+                <path d="M410 185 C 430 146, 500 146, 522 178" stroke="#54191b" stroke-width="8" fill="none" stroke-linecap="round" class="paintable" id="v-fender" />
+
+                <path d="M130 240 L240 235 M240 235 L420 120" stroke="#222" stroke-width="16" stroke-linecap="round" id="main-frame" />
+                <path d="M130 240 L240 235" stroke="#333" stroke-width="8" />
+                <path d="M145 235 L200 155" stroke="#b0b0b0" stroke-width="7" stroke-linecap="round" />
+                <path d="M145 235 L200 155" stroke="#000" stroke-width="5" stroke-dasharray="3 3" />
+
+                <g id="engine-group">
+                    <g id="eng-radiator" display="none">
+                        <rect x="363" y="184" width="12" height="24" rx="2" fill="#444" stroke="#111" stroke-width="1.5" />
+                        <path d="M363 188 H375 M363 192 H375 M363 196 H375 M363 200 H375 M363 204 H375 M363 208 H375" stroke="#222" stroke-width="1" />
+                        <path d="M369 208 C369 224, 310 228, 300 238" stroke="#111" stroke-width="1.5" fill="none" opacity="0.85"/>
+                    </g>
+
+                    <g id="carb-group" transform="translate(0, 0)">
+                        <path d="M320 220 C315 210, 328 202, 334 202" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round" />
+                        
+                        <g id="carb-19" display="inline">
+                            <rect x="332" y="194" width="12" height="15" rx="2" fill="#777" stroke="#333" stroke-width="1" />
+                            <rect x="330" y="204" width="16" height="10" rx="3" fill="#666" stroke="#333" stroke-width="1" />
+                        </g>
+
+                        <g id="carb-22" display="none">
+                            <rect x="331" y="190" width="14" height="18" rx="2" fill="#777" stroke="#333" stroke-width="1" />
+                            <rect x="329" y="205" width="18" height="12" rx="3" fill="#666" stroke="#333" stroke-width="1" />
+                            <ellipse cx="338" cy="190" rx="7" ry="2" fill="#3a3a3a" stroke="#222" stroke-width="0.5" />
+                            <rect x="337" y="217" width="2" height="3" fill="#999" />
+                        </g>
+
+                        <g id="carb-24" display="none">
+                            <rect x="330" y="188" width="16" height="18" rx="2" fill="#1a1a1a" stroke="#000" stroke-width="1.2" />
+                            <rect x="328" y="204" width="20" height="13" rx="3" fill="#262626" stroke="#000" stroke-width="1.2" />
+                            <path d="M330 188 H346 L344 185 H332 Z" fill="#dc2626" />
+                            <rect x="335" y="217" width="6" height="3" fill="#dc2626" rx="1" />
+                        </g>
+
+                        <g id="carb-26" display="none">
+                            <rect x="328" y="186" width="18" height="20" rx="2" fill="#858585" stroke="#333" stroke-width="1.2" />
+                            <rect x="325" y="204" width="24" height="15" rx="4" fill="#737373" stroke="#333" stroke-width="1.2" />
+                            <path d="M328 196 L318 192 L316 195" stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round" />
+                            <circle cx="316" cy="195" r="2" fill="#111" />
+                        </g>
+
+                        <g id="carb-27" display="none">
+                            <rect x="327" y="184" width="20" height="22" rx="2" fill="#8a8a8a" stroke="#222" stroke-width="1.2" />
+                            <rect x="323" y="204" width="27" height="16" rx="4" fill="#7a7a7a" stroke="#222" stroke-width="1.2" />
+                            <path d="M327 186 L302 186 L298 202 L327 202" fill="#b91c1c" stroke="#111" stroke-width="1" />
+                            <path d="M302 186 L298 202" stroke="#e5e5e5" stroke-width="2.5" fill="none" />
+                            <path d="M304 190 H325 M303 194 H325 M301 198 H325" stroke="#333" stroke-width="1" opacity="0.8" />
+                        </g>
+                    </g>
+
+                    <rect x="250" y="215" width="70" height="50" rx="10" fill="#444" stroke="#222" stroke-width="3" id="eng-crankcase" />
+                    
+                    <circle cx="270" cy="240" r="16" fill="#555" id="eng-clutch-cover" />
+                    
+                    <path d="M258 230 H282 L288 244 L274 256 L256 246 Z" fill="#666" stroke="#222" stroke-width="1.5" id="eng-daytona-cover" display="none" />
+
+                    <rect x="245" y="255" width="55" height="18" rx="6" fill="#3a3a3a" stroke="#222" stroke-width="2" id="eng-starter" display="none" />
+
+                    <g id="eng-cylinder-stock" display="inline">
+                        <rect x="315" y="222" width="55" height="38" rx="4" fill="#3a3a3a" stroke="#222" stroke-width="2" />
+                        <path d="M322 222 V260 M330 222 V260 M338 222 V260 M346 222 V260 M354 222 V260 M362 222 V260" stroke="#222" stroke-width="2" />
+                    </g>
+
+                    <g id="eng-cylinder-zs140" display="none">
+                        <rect x="315" y="220" width="66" height="42" rx="3" fill="#4d4d4d" stroke="#1a1a1a" stroke-width="2" />
+                        <path d="M323 220 V262 M333 220 V262 M343 220 V262 M353 220 V262 M363 220 V262 M373 220 V262" stroke="#1a1a1a" stroke-width="2.5" />
+                    </g>
+
+                    <g id="eng-cylinder-daytona140" display="none">
+                        <rect x="315" y="219" width="68" height="44" rx="5" fill="#575757" stroke="#222" stroke-width="1.5" />
+                        <path d="M320 219 V263 M325 219 V263 M330 219 V263 M335 219 V263 M340 219 V263 M345 219 V263 M350 219 V263 M355 219 V263 M360 219 V263 M365 219 V263 M370 219 V263 M375 219 V263" stroke="#111" stroke-width="1" />
+                        <circle cx="368" cy="241" r="5" fill="#222" />
+                    </g>
+
+                    <g id="eng-cylinder-190" display="none">
+                        <rect x="315" y="216" width="75" height="48" rx="5" fill="#2d2d2d" stroke="#111" stroke-width="2" />
+                        <path d="M322 216 V264 M330 216 V264 M338 216 V264 M346 216 V264 M354 216 V264 M362 216 V264 M370 216 V264 M378 216 V264" stroke="#111" stroke-width="2.5" />
+                    </g>
+                    
+                    <path d="M380 226 C395 226, 395 254, 380 254 Z" fill="#666" stroke="#111" stroke-width="2" id="eng-daytona-4v" display="none" />
+
+                    <path d="M255 245 L240 275 L225 270" stroke="#888" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+
+                <path d="M420 120 L470 240" stroke="#222" stroke-width="8" />
+                <path d="M425 130 L445 180" stroke="#111" stroke-width="12" stroke-dasharray="2 2" />
+                <path d="M445 180 L468 235" stroke="#b0b0b0" stroke-width="8" />
+
+                <path d="M170 158 C 210 154, 250 152, 290 162 L 290 180 L 170 178 Z" fill="#181818" stroke="#000" stroke-width="2" />
+                <path d="M170 158 L 195 159" stroke="#fff" stroke-width="2" opacity="0.4" />
+                <path d="M170 165 L135 168 L130 180 H170" stroke="#b0b0b0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+
+                <path d="M210 178 H292 L285 220 L212 215 Z" fill="#54191b" stroke="#2d0b0c" stroke-width="2" class="paintable" id="v-panel" />
+                <path d="M285 165 C 290 135, 340 120, 395 124 C 425 127, 428 152, 400 172 C 370 188, 310 185, 285 165 Z" fill="#54191b" stroke="#2d0b0c" stroke-width="2" class="paintable" id="v-tank" />
+  
+                <path d="M335 156 C350 148, 375 150, 382 163 C370 173, 345 172, 335 156 Z" fill="#222" opacity="0.75" />
+
+                <path d="M320 250 C340 275, 380 275, 410 275 L260 275" stroke="#222" stroke-width="6" stroke-linecap="round" />
+
+                <g id="exhaust-system">
+                    <path d="M260 275 L115 258" stroke="#b0b0b0" stroke-width="12" stroke-linecap="round" id="ex-stock" display="inline" />
+                    <rect x="180" y="260" width="85" height="20" rx="8" fill="#555" stroke="#333" stroke-width="1.5" id="ex-sc" transform="rotate(14, 260, 275)" display="none" />
+                    <rect x="150" y="262" width="115" height="20" rx="4" fill="url(#carbon-pattern)" stroke="#222" stroke-width="2" id="ex-akrapovic" transform="rotate(12, 260, 275)" display="none" />
+                    <path d="M150 262 L140 267 L150 274" stroke="#b0b0b0" stroke-width="2" fill="none" id="ex-akrapovic-tip" transform="rotate(12, 260, 275)" display="none" />
+                </g>
+
+                <g id="headlight-group">
+                    <path d="M424 125 H438" stroke="#111" stroke-width="4" />
+                    <path d="M444 116 C 434 116, 434 140, 444 140 Z" fill="#1e1c1b" stroke="#333" stroke-width="1.5" />
+                    <path d="M444 116 C 453 116, 453 140, 444 140" fill="#fef08a" fill-opacity="0.3" stroke="#eab308" stroke-width="2" stroke-linecap="round" />
+                    <path d="M446 122 C 450 124, 450 132, 446 134" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.9" />
+                </g>
+
+                <g id="handlebar-group">
+                    <path d="M420 120 L415 80" stroke="#b0b0b0" stroke-width="4" stroke-linecap="round" />
+                    <path d="M415 80 C412 74, 405 73, 395 74" stroke="#b0b0b0" stroke-width="4" fill="none" stroke-linecap="round" />
+                    <path d="M395 74 L375 75" stroke="#111" stroke-width="7" stroke-linecap="round" />
+                </g>
+            </svg>
+        </div>
+    </div>
+
+    <div class="right-panel scroll-panel">
+        
+        <div class="section-block">
+            <div class="stat-group">
+                <div class="stat-label-row"><div>Расчетная скорость</div><div class="stat-value" id="val-speed">~85 км/ч</div></div>
+                <div class="bar-container"><div class="bar-fill" id="bar-speed"></div></div>
+            </div>
+            <div class="stat-group" style="margin-bottom: 12px;">
+                <div class="stat-label-row"><div>Крутящий момент</div><div class="stat-value" id="val-torque">Средняя</div></div>
+                <div class="bar-container"><div class="bar-fill" id="bar-torque"></div></div>
+            </div>
+            <div class="info-box" id="config-desc">Считаем ТТХ сборки...</div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-subtitle">Пресет окружения (Фон // Рамка)</div>
+            <div class="color-picker-grid">
+                <button class="btn-color active" style="background: #121110;" onclick="setGarageTheme('#121110', '#54191b', '#1f1d1c', this)">
+                    <div class="split-preview" style="background: linear-gradient(135deg, #121110 50%, #54191b 50%)"></div>
+                </button>
+                <button class="btn-color" style="background: #023020;" onclick="setGarageTheme('#023020', '#D4A373', '#D4A373', this)">
+                    <div class="split-preview" style="background: linear-gradient(135deg, #023020 50%, #D4A373 50%)"></div>
+                </button>
+                <button class="btn-color" style="background: #575757;" onclick="setGarageTheme('#575757', '#111111', '#111111', this)">
+                    <div class="split-preview" style="background: linear-gradient(135deg, #575757 50%, #111111 50%)"></div>
+                </button>
+                <button class="btn-color" style="background: #D62828;" onclick="setGarageTheme('#D62828', '#FFF3E0', '#FFF3E0', this)">
+                    <div class="split-preview" style="background: linear-gradient(135deg, #D62828 50%, #FFF3E0 50%)"></div>
+                </button>
+                <button class="btn-color" style="background: #2ec4b6;" onclick="setGarageTheme('#2ec4b6', '#1a1a2e', '#1a1a2e', this)">
+                    <div class="split-preview" style="background: linear-gradient(135deg, #2ec4b6 50%, #1a1a2e 50%)"></div>
+                </button>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-subtitle">Цвет глянца (Бак / Бардачок / Крыло)</div>
+            <div class="color-picker-grid">
+                <button class="btn-color active" style="background: #54191b;" onclick="setVectorColor('#54191b', '#2d0b0c', this)"></button>
+                <button class="btn-color" style="background: #111111;" onclick="setVectorColor('#111111', '#000000', this)"></button>
+                <button class="btn-color" style="background: #D62828;" onclick="setVectorColor('#D62828', '#991b1b', this)"></button>
+                <button class="btn-color" style="background: #023020;" onclick="setVectorColor('#023020', '#01140e', this)"></button>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-subtitle">Тип Покрышек</div>
+            <div class="horizontal-scroll">
+                <button class="btn-tuning tires-btn active" onclick="setTires('stock')">Обычные</button>
+                <button class="btn-tuning tires-btn" onclick="setTires('road')">Дорожные слики</button>
+            </div>
+        </div>
+
+        <div class="section-block">
+            <div class="section-subtitle">Выхлопная система</div>
+            <div class="horizontal-scroll">
+                <button class="btn-tuning exhaust-btn active" onclick="setExhaust('stock')">Сток</button>
+                <button class="btn-tuning exhaust-btn" onclick="setExhaust('akrapovic')">Akrapovič</button>
+                <button class="btn-tuning exhaust-btn" onclick="setExhaust('sc_project')">SC Project</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let currentEngine = 'stock_125'; let frontSprocket = 14; let rearSprocket = 38;
+        let currentCarb = 19; let currentTires = 'stock'; let currentExhaust = 'stock';
+
+        const wrenchAudio = new Audio('гайковерт.MP3');
+        function playWrenchSound() { wrenchAudio.currentTime = 0; wrenchAudio.play().catch(e => console.log(e)); }
+
+        function setVectorColor(mainColor, strokeColor, element) {
+            playWrenchSound();
+            document.getElementById('v-tank').style.fill = mainColor;
+            document.getElementById('v-tank').style.stroke = strokeColor;
+            document.getElementById('v-panel').style.fill = mainColor;
+            document.getElementById('v-panel').style.stroke = strokeColor;
+            
+            // Изменено: теперь красится и переднее крыло (stroke, так как это контур)
+            document.getElementById('v-fender').style.stroke = mainColor;
+            
+            element.parentElement.querySelectorAll('.btn-color').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function setGarageTheme(bgColor, borderColor, panelColor, element) {
+            playWrenchSound();
+            document.body.style.backgroundColor = bgColor;
+            document.documentElement.style.setProperty('--dynamic-border', borderColor);
+            
+            document.querySelectorAll('.section-block').forEach(block => {
+                block.style.backgroundColor = panelColor;
+            });
+
+            element.parentElement.querySelectorAll('.btn-color').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+        }
+
+        function setEngine(engineType, element) {
+            playWrenchSound();
+            currentEngine = engineType;
+            document.querySelectorAll('.btn-engine').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            
+            let names = {
+                'stock_125': 'Сток 125cc', 'zongshen_140': 'Zongshen 140cc',
+                'daytona_140': 'Daytona 140cc', 'zongshen_190': 'Zongshen 190cc', 'daytona_190': 'Daytona 190cc'
+            };
+            document.getElementById('display-engine-name').innerText = names[engineType];
+
+            document.getElementById('eng-cylinder-stock').style.display = 'none';
+            document.getElementById('eng-cylinder-zs140').style.display = 'none';
+            document.getElementById('eng-cylinder-daytona140').style.display = 'none';
+            document.getElementById('eng-cylinder-190').style.display = 'none';
+            document.getElementById('eng-radiator').style.display = 'none';
+            document.getElementById('eng-starter').style.display = 'none';
+            document.getElementById('eng-daytona-4v').style.display = 'none';
+            
+            document.getElementById('eng-clutch-cover').style.display = 'inline';
+            document.getElementById('eng-daytona-cover').style.display = 'none';
+
+            document.getElementById('eng-crankcase').setAttribute('width', '70');
+            document.getElementById('eng-crankcase').setAttribute('height', '50');
+            document.getElementById('eng-clutch-cover').setAttribute('cx', '270');
+
+            if (engineType === 'stock_125') {
+                document.getElementById('eng-cylinder-stock').style.display = 'inline';
+            } 
+            else if (engineType === 'zongshen_140') {
+                document.getElementById('eng-cylinder-zs140').style.display = 'inline';
+                document.getElementById('eng-radiator').style.display = 'inline';
+            } 
+            else if (engineType === 'daytona_140') {
+                document.getElementById('eng-cylinder-daytona140').style.display = 'inline';
+                document.getElementById('eng-radiator').style.display = 'inline';
+                
+                document.getElementById('eng-clutch-cover').style.display = 'none';
+                document.getElementById('eng-daytona-cover').style.display = 'inline';
+            } 
+            else if (engineType === 'zongshen_190' || engineType === 'daytona_190') {
+                document.getElementById('eng-cylinder-190').style.display = 'inline';
+                document.getElementById('eng-radiator').style.display = 'inline';
+                document.getElementById('eng-starter').style.display = 'inline';
+                
+                document.getElementById('eng-crankcase').setAttribute('width', '78');
+                document.getElementById('eng-crankcase').setAttribute('height', '56');
+                document.getElementById('eng-clutch-cover').setAttribute('cx', '274');
+
+                if (engineType === 'daytona_190') {
+                    document.getElementById('eng-daytona-4v').style.display = 'inline';
+                    document.getElementById('eng-clutch-cover').style.display = 'none';
+                    document.getElementById('eng-daytona-cover').style.display = 'inline';
+                }
+            }
+
+            updateCarbPosition();
+            recalculate();
+        }
+
+        function setCarb(size) { 
+            playWrenchSound(); 
+            currentCarb = size; 
+            updateUI('.carb-btn', 'PZ ' + size); 
+
+            document.getElementById('carb-19').style.display = 'none';
+            document.getElementById('carb-22').style.display = 'none';
+            document.getElementById('carb-24').style.display = 'none';
+            document.getElementById('carb-26').style.display = 'none';
+            document.getElementById('carb-27').style.display = 'none';
+
+            document.getElementById('carb-' + size).style.display = 'inline';
+
+            recalculate(); 
+        }
+
+        function updateCarbPosition() {
+            const carbGroup = document.getElementById('carb-group');
+            if (currentEngine === 'stock_125') {
+                carbGroup.setAttribute('transform', 'translate(6, 0)');
+            } else {
+                carbGroup.setAttribute('transform', 'translate(0, 0)');
+            }
+        }
+
+        function setFrontSprocket(teeth) { playWrenchSound(); frontSprocket = teeth; updateUI('.front-sprocket-btn', teeth + 'T'); recalculate(); }
+        function setRearSprocket(teeth) { playWrenchSound(); rearSprocket = teeth; updateUI('.rear-sprocket-btn', teeth + 'T'); recalculate(); }
+
+        function setTires(type) {
+            playWrenchSound(); currentTires = type;
+            updateUI('.tires-btn', type === 'stock' ? 'Обычные' : 'Дорожные слики');
+            const dashStyle = type === 'stock' ? '6 4' : 'none';
+            document.getElementById('tire-front').style.strokeDasharray = dashStyle;
+            document.getElementById('tire-rear').style.strokeDasharray = dashStyle;
+            recalculate();
+        }
+
+        function setExhaust(brand) {
+            playWrenchSound(); currentExhaust = brand;
+            let targetText = 'Сток';
+            if (brand === 'akrapovic') targetText = 'Akrapovič';
+            if (brand === 'sc_project') targetText = 'SC Project';
+            updateUI('.exhaust-btn', targetText);
+
+            document.getElementById('ex-stock').style.display = 'none';
+            document.getElementById('ex-sc').style.display = 'none';
+            document.getElementById('ex-akrapovic').style.display = 'none';
+            document.getElementById('ex-akrapovic-tip').style.display = 'none';
+
+            if (brand === 'stock') {
+                document.getElementById('ex-stock').style.display = 'inline';
+            } else if (brand === 'sc_project') {
+                document.getElementById('ex-sc').style.display = 'inline';
+            } else if (brand === 'akrapovic') {
+                document.getElementById('ex-akrapovic').style.display = 'inline';
+                document.getElementById('ex-akrapovic-tip').style.display = 'inline';
+            }
+            recalculate();
+        }
+
+        function updateUI(className, activeText) {
+            document.querySelectorAll(className).forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.innerText === activeText) btn.classList.add('active');
+            });
+        }
+
+        function recalculate() {
+            let baseSpeed = 85; let baseTorque = 55; let descParts = [];
+
+            switch(currentEngine) {
+                case 'stock_125': baseSpeed = 85; baseTorque = 55; break;
+                case 'zongshen_140': baseSpeed = 100; baseTorque = 75; break;
+                case 'daytona_140': baseSpeed = 105; baseTorque = 70; break;
+                case 'zongshen_190': baseSpeed = 115; baseTorque = 95; break;
+                case 'daytona_190': baseSpeed = 125; baseTorque = 90; break;
+            }
+
+            if (currentEngine === 'stock_125') {
+                if (currentCarb === 19) descParts.push("<b>Топливо:</b> Родной 19-й карб. Стабильная смесь.");
+                else if (currentCarb === 22) { baseSpeed += 4; baseTorque += 2; descParts.push("<b>Топливо:</b> Диффузор 22. Лёгкий прирост на верхах."); }
+                else if (currentCarb === 24) { baseSpeed += 2; baseTorque -= 4; descParts.push("<b>Топливо:</b> Карб PE24. Предельный размер, затупы на низах."); }
+                else if (currentCarb >= 26) { baseSpeed -= 12; baseTorque -= 20; descParts.push("<b>Топливо:</b> Карб велик! Заливает свечу, мотор теряет тягу."); }
+            } else if (currentEngine.includes('140')) {
+                if (currentCarb <= 19) { baseSpeed -= 8; baseTorque -= 10; descParts.push("<b>Топливо:</b> 19-й карб сильно душит 140 кубов."); }
+                else if (currentCarb === 24) { baseSpeed += 5; baseTorque += 5; descParts.push("<b>Топливо:</b> Гоночный PE24 — идеальная продувка для 140сс."); }
+                else descParts.push("<b>Топливо:</b> Стабильная конфигурация под кастомную настройку.");
+            } else if (currentEngine.includes('190')) {
+                if (currentCarb <= 22) { baseSpeed -= 20; baseTorque -= 25; descParts.push("<b>Топливо:</b> Мотор голодает! Срочно нужен карб больше."); }
+                else if (currentCarb >= 26) { baseSpeed += 12; baseTorque += 15; descParts.push("<b>Топливо:</b> Топовый конфиг! Полное раскрытие потенциала 190 кубов."); }
+            }
+
+            const currentRatio = rearSprocket / frontSprocket;
+            const stockRatio = 38 / 14;
+            const ratioDifference = currentRatio - stockRatio;
+            let sprocketSpeedModifier = currentEngine.includes('190') ? 45 : 35;
+
+            baseSpeed -= ratioDifference * sprocketSpeedModifier;
+            baseTorque += ratioDifference * 65;
+
+            if (currentTires === 'road') baseSpeed += 4;
+            if (currentExhaust === 'akrapovic') { baseTorque += 6; baseSpeed += 3; } 
+            else if (currentExhaust === 'sc_project') { baseTorque += 10; baseSpeed += 1; }
+
+            let torqueLabel = "Средняя";
+            if (baseTorque > 95) torqueLabel = "Избыточная (В космос)";
+            else if (baseTorque > 78) torqueLabel = "Сумасшедшая (В угол)";
+            else if (baseTorque > 60) torqueLabel = "Бодрая";
+            else if (baseTorque < 35) torqueLabel = "Захлёб / Провал";
+
+            let speedPercent = Math.min(Math.max((baseSpeed / 140) * 100, 10), 100); 
+            let torquePercent = Math.min(Math.max(baseTorque, 10), 100);
+
+            let finalSpeed = Math.round(baseSpeed);
+            document.getElementById('val-speed').innerText = `~${finalSpeed - 3} - ${finalSpeed + 3} км/ч`;
+            document.getElementById('val-torque').innerText = torqueLabel;
+            document.getElementById('bar-speed').style.width = speedPercent + '%';
+            document.getElementById('bar-torque').style.width = torquePercent + '%';
+            document.getElementById('config-desc').innerHTML = descParts.join('<br><br>');
+        }
+
+        document.documentElement.style.setProperty('--dynamic-border', '#54191b');
+        updateCarbPosition();
+        recalculate();
+    </script>
+</body>
+</html>
